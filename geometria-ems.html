@@ -1,319 +1,54 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Geometría y Medición EMS</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap">
-<style>
-/* Layout: hoja de cuaderno cuadriculado; una sola pregunta por pantalla, con corrección recién al final. */
-:root{
-  --paper:#F5F8FC;
-  --card:#FFFFFF;
-  --ink:#16213A;
-  --muted:#586380;
-  --line:#D3DBE8;
-  --grid:#E4EBF5;
-  --accent:#1F4FD1;
-  --accent-soft:#E3EAFB;
-  --ok:#15764A;
-  --ok-soft:#DCF2E5;
-  --bad:#B3261E;
-  --bad-soft:#FBE2DF;
-  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
-  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#0E1424;--card:#161E33;--ink:#E7ECF7;--muted:#9AA6C2;--line:#2B3656;--grid:#182139;
-    --accent:#86A8FF;--accent-soft:#1F2D55;--ok:#62D49C;--ok-soft:#133A2A;--bad:#FF9088;--bad-soft:#42201E;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#0E1424;--card:#161E33;--ink:#E7ECF7;--muted:#9AA6C2;--line:#2B3656;--grid:#182139;
-  --accent:#86A8FF;--accent-soft:#1F2D55;--ok:#62D49C;--ok-soft:#133A2A;--bad:#FF9088;--bad-soft:#42201E;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{
-  background-color:var(--paper);
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:24px 24px;
-  color:var(--ink);
-  font-family:var(--body);
-  font-size:17px;
-  line-height:1.5;
-  padding-block:28px 56px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));
-  padding-right:max(16px,env(safe-area-inset-right,0px));
-}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
-.wrap{max-width:44rem;margin:0 auto;display:flex;flex-direction:column;gap:20px}
-h1,h2{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
-h1{font-size:clamp(2.1rem,7vw,3.2rem);font-weight:700;letter-spacing:-.02em}
-h2{font-size:clamp(1.25rem,4.2vw,1.55rem);font-weight:700;letter-spacing:-.01em}
-p{margin:0}
-.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.intro{display:flex;flex-direction:column;gap:14px}
-.lead{max-width:38rem}
-.rules{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;max-width:38rem}
-details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
-summary{cursor:pointer;font-weight:600}
-summary:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:6px 24px;margin:12px 0 4px;padding:0;list-style:none;font-family:var(--mono);font-size:.84rem}
-.ref li{min-width:0}
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
-.stats{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:.84rem;font-variant-numeric:tabular-nums}
-.track{height:6px;border-radius:3px;background:var(--grid);overflow:hidden}
-.fill{height:100%;width:0;background:var(--accent);transition:width .25s ease}
-.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.qh{display:flex;flex-direction:column;gap:6px}
-.qt{font-size:1.12rem;max-width:36rem}
-.qt:focus{outline:none}
-.figbox{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;justify-content:center}
-.fig{width:min(100%,15rem);height:auto;display:block}
-.fig .s{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
-.fig .s0{fill:none;stroke:var(--muted);stroke-width:1.4}
-.fig .d{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
-.fig .dg{stroke:var(--accent);stroke-width:2;stroke-dasharray:5 4;fill:none}
-.fig text{fill:var(--ink);font:11px var(--mono)}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opt{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;font-size:1rem}
-.opt:hover{border-color:var(--accent);background:var(--accent-soft)}
-.ltr{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;font-family:var(--mono);font-size:.82rem;color:var(--muted)}
-.otx{flex:1;min-width:0;overflow-wrap:anywhere}
-.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
-.opt.sel .ltr{background:var(--accent);border-color:var(--accent);color:var(--paper)}
-.nav{display:flex;justify-content:flex-end;gap:12px}
-.btn{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 20px;border:1.5px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--paper);font-weight:600;text-align:center}
-.btn:hover{filter:brightness(1.08)}
-.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
-.btn.ghost:hover{border-color:var(--accent);filter:none}
-.btn[disabled]{opacity:.4;cursor:not-allowed;filter:none}
-.hint{font-size:.9rem;color:var(--muted);text-align:right;min-height:1.3em}
-.res{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px}
-.score{font-family:var(--display);font-size:2.8rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
-.row span:first-child{min-width:0;font-size:.95rem}
-.row .n{font-family:var(--mono);font-size:.85rem;font-variant-numeric:tabular-nums}
-.segs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.seg{height:8px;border-radius:2px;background:var(--grid)}
-.seg.y{background:var(--ok)}
-.seg.n{background:var(--bad)}
-.rv summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.rv summary::-webkit-details-marker{display:none}
-.rv[open] summary{margin-bottom:12px}
-.rv .rn{font-family:var(--mono);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
-.chip{font-weight:600;font-size:.88rem;padding:2px 10px;border-radius:999px;white-space:nowrap}
-.is-ok{background:var(--ok-soft);color:var(--ok)}
-.is-bad{background:var(--bad-soft);color:var(--bad)}
-.rvb{display:flex;flex-direction:column;gap:10px}
-.mine{font-size:.98rem}
-.why{font-size:.98rem;max-width:36rem}
-.rvs{display:flex;flex-direction:column;gap:10px}
-@media (prefers-reduced-motion:reduce){.fill{transition:none}}
-</style>
-<style>body{margin:0}</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Prueba finalizada</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111827;
+        --card: #1f2937;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 48px 28px;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 16px; font-size: 1.8rem; }
+    p { margin: 0; color: var(--muted); font-size: 1rem; }
+  </style>
 </head>
 <body>
-
-<div class="wrap">
-
-  <section id="v-start" class="intro">
-    <p class="eyebrow">EMS · Matemática · Geometría y Medición</p>
-    <h1>Geometría y Medición</h1>
-    <p class="lead">20 preguntas de opción múltiple, 4 por cada uno de los 5 bloques. Se muestra una pregunta por pantalla.</p>
-    <ul class="rules">
-      <li>Resuelve cada pregunta a mano en tu cuaderno y después marca una opción.</li>
-      <li>Como en la prueba real, no se puede volver atrás: al pasar a la siguiente pregunta, la respuesta queda fija.</li>
-      <li>Las correcciones y el puntaje aparecen recién al final.</li>
-      <li>Donde haga falta, usa π ≈ 3,14.</li>
-    </ul>
-    <details>
-      <summary>Fórmulas y equivalencias</summary>
-      <ul class="ref refbody"></ul>
-    </details>
-    <button type="button" class="btn" id="go" style="align-self:flex-start">Empezar</button>
-  </section>
-
-  <section id="v-quiz" hidden>
-    <div class="wrap">
-      <div class="bar" aria-label="Progreso">
-        <div class="stats"><span id="pos">Pregunta 1 de 20</span><span id="blkn">Bloque 1 de 5</span></div>
-        <div class="track"><div class="fill" id="fill"></div></div>
-      </div>
-      <article class="q">
-        <header class="qh"><p class="eyebrow" id="blkt"></p></header>
-        <p class="qt" id="qt" tabindex="-1"></p>
-        <div class="figbox" id="figbox" hidden></div>
-        <div class="opts" id="opts" role="group" aria-label="Opciones"></div>
-      </article>
-      <div class="nav">
-        
-        <button type="button" class="btn" id="next" disabled>Siguiente</button>
-      </div>
-      <p class="hint" id="hint" aria-live="polite"></p>
-      <details>
-        <summary>Fórmulas y equivalencias</summary>
-        <ul class="ref refbody"></ul>
-      </details>
-    </div>
-  </section>
-
-  <section id="v-end" class="wrap" hidden>
-    <div class="res" aria-live="polite">
-      <p class="eyebrow">Resultado</p>
-      <p class="score" id="score">0 / 20</p>
-      <p id="resmsg"></p>
-      <ul class="rows" id="rows"></ul>
-      <button type="button" class="btn" id="reset" style="align-self:flex-start">Volver a empezar</button>
-    </div>
-    <h2>Revisión pregunta por pregunta</h2>
-    <div class="rvs" id="rvs"></div>
-  </section>
-
-</div>
-
-<script>
-const REF=["1 m = 100 cm","1 m² = 10 000 cm²","1 m³ = 1 000 L","1 L = 1 000 cm³ = 1 000 mL","Triángulo: b × h ÷ 2","Trapecio: (B + b) × h ÷ 2","Círculo: π × r²","Circunferencia: 2 × π × r","Prisma y cilindro: área de la base × h","Pirámide: área de la base × h ÷ 3","Pitágoras: a² + b² = c²"];
-
-const FIGS={
-L:`<svg class="fig" viewBox="0 0 180 115" role="img" aria-label="Terreno en L: rectángulo de 15 m por 10 m con una esquina de 6 m por 4 m quitada"><rect class="d" x="102" y="12" width="48" height="32"/><path class="s" d="M30 12H102V44H150V92H30Z"/><text x="90" y="108" text-anchor="middle">15 m</text><text x="26" y="56" text-anchor="end">10 m</text><text x="126" y="8" text-anchor="middle">6 m</text><text x="154" y="32">4 m</text></svg>`,
-C:`<svg class="fig" viewBox="0 0 210 126" role="img" aria-label="Círculo más grande dentro de una lámina rectangular de 50 cm por 30 cm"><rect class="s0" x="44" y="8" width="150" height="90"/><circle class="s" cx="89" cy="53" r="45"/><text x="119" y="116" text-anchor="middle">50 cm</text><text x="40" y="57" text-anchor="end">30 cm</text></svg>`,
-T:`<svg class="fig" viewBox="0 0 224 142" role="img" aria-label="Trapecio de bases 80 cm y 40 cm y altura 60 cm dentro de una lámina de 90 cm por 60 cm"><rect class="s0" x="44" y="10" width="160" height="107"/><path class="s" d="M53 117H195L160 10H88Z"/><text x="124" y="135" text-anchor="middle">90 cm</text><text x="40" y="66" text-anchor="end">60 cm</text><text x="124" y="109" text-anchor="middle">80 cm</text><text x="124" y="28" text-anchor="middle">40 cm</text></svg>`,
-P:`<svg class="fig" viewBox="0 0 216 100" role="img" aria-label="Parque rectangular de 70 m por 24 m con su diagonal"><rect class="s" x="36" y="10" width="160" height="55"/><line class="dg" x1="36" y1="65" x2="196" y2="10"/><text x="116" y="84" text-anchor="middle">70 m</text><text x="32" y="41" text-anchor="end">24 m</text></svg>`
-};
-
-const BLOCKS=[
-{t:"Desarrollos planos y cuerpos geométricos",qs:[
- {q:"Un prisma recto tiene por base un rectángulo. ¿Cuántas caras tiene en total?",o:["4","5","6","8"],a:2,w:"Un prisma de base rectangular tiene 2 bases rectangulares y 4 caras laterales rectangulares, una por cada lado de la base: 2 + 4 = 6 caras."},
- {q:"Un prisma recto de 10 cm de altura tiene por base un triángulo rectángulo de catetos 8 cm y 15 cm. ¿Cuál es su área total?",o:["400 cm²","520 cm²","580 cm²","640 cm²"],a:1,w:"La hipotenusa mide √(8² + 15²) = √289 = 17 cm. Las dos bases suman 2 × (8 × 15 ÷ 2) = 120 cm². Las caras laterales suman 8 × 10 + 15 × 10 + 17 × 10 = 400 cm². Total: 120 + 400 = 520 cm²."},
- {q:"Una caja con forma de pirámide tiene por base un cuadrado de 8 cm de lado. Cada cara lateral es un triángulo de base 8 cm y altura 10 cm. ¿Cuánto cartón se necesita, sin contar pestañas?",o:["224 cm²","288 cm²","384 cm²","448 cm²"],a:0,w:"Base: 8 × 8 = 64 cm². Cada cara lateral: 8 × 10 ÷ 2 = 40 cm², y son 4, o sea 160 cm². Total: 64 + 160 = 224 cm²."},
- {q:"Una lata cilíndrica tiene 4 cm de radio y 12 cm de altura. Usa π ≈ 3,14. ¿Cuál es el área total de metal?",o:["301,44 cm²","351,68 cm²","401,92 cm²","803,84 cm²"],a:2,w:"El desarrollo lateral es un rectángulo de 12 cm × (2 × 3,14 × 4 = 25,12 cm) = 301,44 cm². Las dos tapas suman 2 × 3,14 × 4² = 100,48 cm². Total: 401,92 cm²."}
-]},
-{t:"Descomposición de figuras, áreas y porcentajes",qs:[
- {q:"Un terreno tiene forma de L: es un rectángulo de 15 m × 10 m al que se le quitó, en una esquina, un rectángulo de 6 m × 4 m. ¿Cuál es su área?",fig:"L",o:["126 m²","144 m²","150 m²","174 m²"],a:0,w:"Área del rectángulo completo: 15 × 10 = 150 m². Se resta lo quitado: 6 × 4 = 24 m². Queda 150 − 24 = 126 m²."},
- {q:"De una lámina rectangular de 50 cm × 30 cm se recorta el círculo más grande posible. Usa π ≈ 3,14. ¿Qué porcentaje de la lámina se utiliza, aproximadamente?",fig:"C",o:["30 %","47 %","63 %","79 %"],a:1,w:"El círculo más grande tiene por diámetro el lado menor, 30 cm, así que su radio es 15 cm. Círculo: 3,14 × 15² = 706,5 cm². Lámina: 50 × 30 = 1 500 cm². 706,5 ÷ 1 500 ≈ 0,471, es decir, cerca de 47 %."},
- {q:"De una lámina rectangular de 90 cm × 60 cm se recorta un trapecio de bases 80 cm y 40 cm y de altura 60 cm. ¿Qué porcentaje de la lámina se utiliza?",fig:"T",o:["40 %","56 %","67 %","75 %"],a:2,w:"Trapecio: (80 + 40) × 60 ÷ 2 = 3 600 cm². Lámina: 90 × 60 = 5 400 cm². 3 600 ÷ 5 400 ≈ 0,667, o sea 66,7 %, que se aproxima a 67 %."},
- {q:"Una caja con tapa mide 25 cm × 10 cm × 8 cm y se corta de una cartulina de 60 cm × 40 cm. El sobrante no se reutiliza. ¿Qué porcentaje de la cartulina se utiliza?",o:["25 %","32 %","38 %","44 %"],a:3,w:"Área de la caja: 2 × (25 × 10 + 25 × 8 + 10 × 8) = 2 × (250 + 200 + 80) = 1 060 cm². Cartulina: 60 × 40 = 2 400 cm². 1 060 ÷ 2 400 ≈ 0,44, o sea 44 %."}
-]},
-{t:"Cubrir superficies y estimación",qs:[
- {q:"El piso de una sala de 3,2 m × 4,5 m se cubre con baldosas cuadradas de 60 cm de lado, colocadas en filas completas. Las baldosas del borde se cortan y los recortes no se reutilizan. ¿Cuántas baldosas hay que comprar?",o:["40","42","44","48"],a:3,w:"A lo largo de 3,2 m hacen falta 3,2 ÷ 0,6 ≈ 5,33, o sea 6 filas (la última se corta). A lo largo de 4,5 m hacen falta 4,5 ÷ 0,6 = 7,5, o sea 8 columnas. 6 × 8 = 48. Dividir las áreas (14,4 ÷ 0,36 = 40) da menos, porque supone que los recortes se aprovechan."},
- {q:"Un patio mide 3,8 m × 4,5 m y se cubre con baldosas de 40 cm × 40 cm que vienen en cajas de 10 baldosas. Se recomienda comprar un 10 % más por cortes y roturas. ¿Cuántas cajas hay que comprar?",o:["11","12","13","14"],a:1,w:"Patio: 3,8 × 4,5 = 17,1 m². Con 10 % más: 18,81 m². Cada baldosa cubre 0,4 × 0,4 = 0,16 m², así que una caja de 10 cubre 1,6 m². 18,81 ÷ 1,6 ≈ 11,76, y como las cajas se compran enteras se redondea hacia arriba: 12 cajas."},
- {q:"La barraca A vende cajas de 1,5 m² a USD 12,60. La barraca B vende cajas de 2,5 m² a USD 19,50. Para cubrir exactamente 3 m², ¿qué conviene y cuánto cuesta?",o:["Barraca B: 1 caja, USD 19,50","Barraca B: 2 cajas, USD 39,00","Cuesta lo mismo en las dos","Barraca A: 2 cajas, USD 25,20"],a:3,w:"En B una caja cubre solo 2,5 m², no alcanza: hacen falta 2 cajas y se pagan USD 39,00. En A, 3 ÷ 1,5 = 2 cajas exactas, que cuestan 2 × 12,60 = USD 25,20. B es más barata por m² (7,80 contra 8,40), pero como se compran cajas enteras, para 3 m² conviene A."},
- {q:"Se pinta una pared de 3 m de alto por 7 m de largo que tiene una ventana de 1,5 m × 1,2 m, con 2 manos de pintura. Un litro rinde 8 m² por mano y las latas son de 1 L. ¿Cuántas latas se compran?",o:["3","4","5","6"],a:2,w:"Pared: 3 × 7 = 21 m². Ventana: 1,5 × 1,2 = 1,8 m². Superficie a pintar: 19,2 m². Cada mano usa 19,2 ÷ 8 = 2,4 L, y dos manos usan 4,8 L. Como las latas son de 1 L, se compran 5."}
-]},
-{t:"Teorema de Pitágoras",qs:[
- {q:"Una escalera de 6,5 m se apoya en una pared con el pie a 2,5 m de ella. ¿A qué altura de la pared llega?",o:["4,0 m","6,0 m","7,0 m","9,0 m"],a:1,w:"La escalera es la hipotenusa: h² + 2,5² = 6,5². Entonces h² = 42,25 − 6,25 = 36, y h = 6 m. (Es la terna 5-12-13 multiplicada por 0,5.)"},
- {q:"Una cancha rectangular mide 28 m de ancho y 45 m de largo. ¿Cuánto mide su diagonal?",o:["53 m","56 m","63 m","73 m"],a:0,w:"d² = 28² + 45² = 784 + 2 025 = 2 809, así que d = 53 m. Sumar los dos lados (73 m) no sirve: la diagonal es siempre más corta que el recorrido por dos lados."},
- {q:"¿Cuál de estas ternas de lados corresponde a un triángulo rectángulo?",o:["5 cm, 8 cm y 10 cm","6 cm, 9 cm y 11 cm","7 cm, 24 cm y 25 cm","10 cm, 11 cm y 15 cm"],a:2,w:"Se prueba con el lado mayor como hipotenusa. 7² + 24² = 49 + 576 = 625 = 25², cumple. En las otras no se cumple: 25 + 64 = 89 ≠ 100; 36 + 81 = 117 ≠ 121; 100 + 121 = 221 ≠ 225."},
- {q:"Un parque rectangular mide 24 m × 70 m. Diego lo cruza por la diagonal en lugar de rodearlo por dos de sus lados. ¿Cuántos metros se ahorra?",fig:"P",o:["10 m","20 m","74 m","94 m"],a:1,w:"Diagonal: √(24² + 70²) = √5 476 = 74 m. Rodeando por dos lados camina 24 + 70 = 94 m. Se ahorra 94 − 74 = 20 m."}
-]},
-{t:"Volumen de cuerpos geométricos",qs:[
- {q:"Una caja de zapatos con forma de prisma rectangular mide 30 cm × 18 cm × 12 cm. ¿Cuál es su volumen?",o:["60 cm³","2 232 cm³","3 240 cm³","6 480 cm³"],a:3,w:"Volumen del prisma: largo × ancho × alto = 30 × 18 × 12 = 6 480 cm³. Sumar las medidas (60) o calcular el área total (2 232) no da el volumen."},
- {q:"Un cubo tiene 6 cm de arista. ¿Cuántos cubitos de 2 cm de arista entran en él, sin que sobre espacio?",o:["9","27","36","54"],a:1,w:"Volumen del cubo grande: 6³ = 216 cm³. Volumen de cada cubito: 2³ = 8 cm³. 216 ÷ 8 = 27. También: a lo largo de cada arista entran 6 ÷ 2 = 3 cubitos, y 3 × 3 × 3 = 27."},
- {q:"Una pirámide tiene por base un cuadrado de 9 cm de lado y su altura es de 10 cm. ¿Cuál es su volumen?",o:["90 cm³","180 cm³","270 cm³","810 cm³"],a:2,w:"V = área de la base × altura ÷ 3 = 9 × 9 × 10 ÷ 3 = 810 ÷ 3 = 270 cm³. Sin dividir entre 3 se obtiene 810 cm³, el volumen del prisma de igual base y altura."},
- {q:"Un cilindro tiene 5 cm de radio y 12 cm de altura. Usa π ≈ 3,14. ¿Cuál es su volumen?",o:["942 cm³","1 884 cm³","3 768 cm³","4 710 cm³"],a:0,w:"V = π × r² × h = 3,14 × 5² × 12 = 3,14 × 25 × 12 = 942 cm³. Si se usa el diámetro (10 cm) como radio se obtiene 3 768 cm³."}
-]}
-];
-
-const L="ABCD";
-const flat=[];
-BLOCKS.forEach((b,bi)=>b.qs.forEach(q=>flat.push({...q,b:bi})));
-const TOTAL=flat.length;
-let ans=[], cur=0;
-const $=id=>document.getElementById(id);
-
-document.querySelectorAll(".refbody").forEach(el=>{el.innerHTML=REF.map(t=>`<li>${t}</li>`).join("");});
-
-function show(v){
-  ["start","quiz","end"].forEach(k=>{$("v-"+k).hidden=(k!==v);});
-  window.scrollTo({top:0});
-}
-
-function paint(){
-  const answered=ans.filter(v=>v!==null).length;
-  $("fill").style.width=(answered/TOTAL*100)+"%";
-  document.querySelectorAll("#opts .opt").forEach(btn=>{
-    const on=ans[cur]===+btn.dataset.o;
-    btn.classList.toggle("sel",on);
-    btn.setAttribute("aria-pressed",on?"true":"false");
-  });
-  $("next").disabled=(ans[cur]===null);
-  $("hint").textContent=(ans[cur]===null)?"Elige una opción para continuar.":"Al pasar a la siguiente no podrás volver a esta pregunta.";
-}
-
-function renderQ(){
-  const q=flat[cur];
-  $("pos").textContent=`Pregunta ${cur+1} de ${TOTAL}`;
-  $("blkn").textContent=`Bloque ${q.b+1} de ${BLOCKS.length}`;
-  $("blkt").textContent=BLOCKS[q.b].t;
-  $("qt").textContent=q.q;
-  $("figbox").hidden=!q.fig;
-  $("figbox").innerHTML=q.fig?FIGS[q.fig]:"";
-  $("opts").innerHTML=q.o.map((t,oi)=>`<button type="button" class="opt" data-o="${oi}" aria-pressed="false"><span class="ltr">${L[oi]}</span><span class="otx">${t}</span></button>`).join("");
-  
-  $("next").textContent=(cur===TOTAL-1)?"Terminar":"Siguiente";
-  paint();
-}
-
-function begin(){
-  ans=Array(TOTAL).fill(null);
-  cur=0;
-  renderQ();
-  show("quiz");
-  $("qt").focus({preventScroll:true});
-}
-
-function go(d){
-  const nx=cur+d;
-  if(nx<0) return;
-  if(nx>=TOTAL){finish();return;}
-  cur=nx;
-  renderQ();
-  window.scrollTo({top:0});
-  $("qt").focus({preventScroll:true});
-}
-
-function finish(){
-  const ok=ans.filter((v,i)=>v===flat[i].a).length;
-  $("score").textContent=`${ok} / ${TOTAL}`;
-  $("resmsg").textContent= ok>=17 ? "Muy buen manejo del tema. Revisa las explicaciones de lo que falló."
-    : ok>=12 ? "Vas bien. Repasa los bloques con menos aciertos y vuelve a intentarlo."
-    : "Conviene repasar. Vuelve a los ejercicios de los bloques con menos aciertos y resuélvelos a mano.";
-  $("rows").innerHTML=BLOCKS.map((b,bi)=>{
-    const idx=flat.map((q,i)=>q.b===bi?i:-1).filter(i=>i>=0);
-    const good=idx.filter(i=>ans[i]===flat[i].a).length;
-    const segs=idx.map(i=>`<span class="seg ${ans[i]===flat[i].a?"y":"n"}"></span>`).join("");
-    return `<li class="row"><span>${bi+1}. ${b.t}</span><span class="n">${good} / ${idx.length}</span><span class="segs">${segs}</span></li>`;
-  }).join("");
-  $("rvs").innerHTML=flat.map((q,i)=>{
-    const a=ans[i], right=(a===q.a);
-    return `<details class="rv"${right?"":" open"}><summary><span class="rn">Pregunta ${i+1}</span><span class="chip ${right?"is-ok":"is-bad"}">${right?"Correcta":"Incorrecta"}</span></summary>`
-      +`<div class="rvb"><p class="qt">${q.q}</p>`
-      +(q.fig?`<div class="figbox">${FIGS[q.fig]}</div>`:"")
-      +`<p class="mine">Tu respuesta: <b>${a===null?"sin responder":L[a]+") "+q.o[a]}</b></p>`
-      +(right?"":`<p class="mine">Respuesta correcta: <b>${L[q.a]}) ${q.o[q.a]}</b></p>`)
-      +`<p class="why">${q.w}</p></div></details>`;
-  }).join("");
-  show("end");
-}
-
-$("go").addEventListener("click",begin);
-$("reset").addEventListener("click",()=>{show("start");});
-
-$("next").addEventListener("click",()=>go(1));
-$("opts").addEventListener("click",e=>{
-  const btn=e.target.closest(".opt");
-  if(!btn) return;
-  ans[cur]=+btn.dataset.o;
-  paint();
-});
-</script>
+  <main class="card">
+    <h1>Prueba finalizada</h1>
+    <p>@clasesDeNati</p>
+  </main>
 </body>
 </html>
